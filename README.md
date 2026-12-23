@@ -1,138 +1,109 @@
 # Stereo Splitter
 
-Pull any song apart. Put it back anywhere in the room.
+Put any song anywhere in the room. Stereo Splitter takes a song apart into vocals, drums, bass and everything else, and lets you place each part in the stereo space. It is for people who make headphone edits and want to do it on their own computer.
 
-Splits a track into stems (vocals / drums / bass / other) with AI separation,
-then lets you re-pan and re-space each one — the "Malibu Sleep" wrap-around
-effect, Beatles-style hard pans, 8D orbits, slowed + reverb edits. Everything
-runs locally in your browser against a small Python server.
+![The page at work: a song is dropped in and separated, the vocals start to orbit, the song is slowed down and rendered](docs/images/demo.gif)
 
-## Get it
+*Recorded from the running app. The song is synthesized by `tools/demo_song.py`; waiting time is shortened.*
+
+## Start
+
+You need Python 3.10 to 3.14 on a Mac or Linux. [ffmpeg](https://ffmpeg.org) is optional; it adds MP3 downloads and more input formats.
 
 ```bash
 git clone https://github.com/danguez4065-oss/stereo-splitter.git
 cd stereo-splitter
+./start.sh
 ```
 
-Then either **double-click `Start Stereo Splitter.command`** in Finder — first
-run sets everything up (a few minutes), after that it just launches and opens
-the app — or do the manual setup below.
+The first run downloads PyTorch and Demucs into `venv/`, then opens http://localhost:5001. Later runs start right away. On a Mac you can also double-click `Start Stereo Splitter.command`.
 
-## Setup (Mac, one time)
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-brew install ffmpeg        # enables mp3 input/output (skip if installed)
-```
-
-## Run
-
-```bash
-source venv/bin/activate   # if not already active
-python app.py
-```
-
-Open **http://localhost:5001** and drop in a song.
+The first song also downloads the separation model (84 MB), once. A 35-second song then took about 4 seconds on an M5 Pro GPU and 6 seconds on its CPU.
 
 ## What it does
 
-**Per stem** — six placement modes:
+### Place each part
 
-- **Center** — untouched, anchored in both speakers
-- **Wide (Haas)** — doubled hard L+R with a 5–35 ms delay; the classic
-  wrap-around-headphones vocal (default for vocals)
-- **Hard Left / Hard Right** — one speaker only
-- **Auto-pan** — sweeps between speakers; free-rate in Hz or tempo-synced to
-  the detected BPM (beats per sweep)
-- **8D** — circular orbit: equal-power pan plus a high-cut and level dip when
-  the sound passes "behind" you, with a light built-in reverb
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/mixer-dark.png">
+  <img src="docs/images/mixer-light.png" alt="The mixer: vocals on 8D, one orbit every 16 beats, and drums on the left">
+</picture>
 
-**Master effects** — Slowed (65–120% speed, pitch follows like real slowed
-edits), Reverb (synthesized hall, keeps the tail), and Match loudness (render
-comes back as loud as the original, with a transparent soft limiter so it
-never clips).
+| Mode | What you hear |
+|---|---|
+| Center | The part as it was mixed |
+| Wide | The same sound in both ears, one side 5 to 35 ms late, so it wraps around your head |
+| Left, Right | One speaker only |
+| Auto-pan | Sweeps between the speakers |
+| 8D | Circles around you, darker and quieter when it is behind you |
 
-**Downloads** — the render as WAV or 320k MP3, plus individual stems:
-a cappella, instrumental, drums, bass, other.
+Auto-pan and 8D can follow the tempo of the song, which is measured for you.
 
-**Assistant (chat)** — describe what you want in plain English ("wrap the
-vocals around my head and slow it down a little") and a local LLM turns it
-into mixer settings, updates every control, and auto-previews. Runs against
-[Ollama](https://ollama.com) with `gemma4:12b` by default:
+### Change the whole song
 
-```bash
-brew install ollama          # or download from ollama.com
-ollama pull gemma4:12b       # ~7.6 GB, one time
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/effects-dark.png">
+  <img src="docs/images/effects-light.png" alt="Master effects: slowed to 88 percent, reverb at 35 percent, match loudness on">
+</picture>
 
-Use a different model with `STEREO_SPLITTER_MODEL=<tag> python app.py`
-(any Ollama chat model works; responses are schema-constrained and every
-value is clamped server-side, so a small model can't break the mixer).
-The chat panel shows a status dot — it tells you if Ollama isn't running
-or the model isn't pulled. Nothing leaves your machine.
+Slow it down or speed it up (65% to 120%, the pitch moves too), add reverb, and keep it as loud as the original.
 
-**Quality-of-life**
+### Listen and download
 
-- Stems are cached by file content — re-upload the same song and it opens
-  instantly, even after restarting the server.
-- **Preview 20s** renders just the loudest section (usually the chorus) so you
-  can dial in settings before committing to a full render.
-- Runs separation on your Mac's GPU (Apple Silicon / MPS) when available —
-  several times faster than CPU — and falls back to CPU automatically.
-- BPM detection powers the tempo-sync options.
-- A mono-compatibility meter warns you if an edit will collapse on a single
-  speaker (Haas doubling and hard pans can partially cancel in mono).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/result-dark.png">
+  <img src="docs/images/result-light.png" alt="The result: a player, a mono check, and downloads for WAV, MP3 and stems">
+</picture>
 
-## Notes
+Preview the loudest 20 seconds or render the full song. A check warns you when the edit would lose sound on a single speaker. Download the result, the a cappella, the instrumental or any single part as WAV or MP3.
 
-- First-ever run downloads the Demucs model (~300 MB), one time only.
-- Separation takes roughly the length of the song on CPU, much less on GPU.
-- Listen on headphones — that's where the spatial effects live.
-- Everything stays on your machine; nothing is uploaded anywhere.
-- These edits are derivative works of the original recording — fine for
-  personal listening; expect Content ID claims if you publish them.
+### Ask for it in words (optional)
 
-## Files
-
-- `app.py` — thin shim so `python app.py` still works; the real server lives
-  in `server/`
-- `core/` — the audio core:
-  - `core/dsp.py` — panning modes (pure numpy)
-  - `core/effects.py` — reverb, slowed, loudness match, soft limiter
-  - `core/analysis.py` — BPM estimation, mono metrics, preview-window picker
-- `intent/engine.py` — Ollama client, mixing-assistant prompt, settings
-  validation
-- `server/app.py` — Flask server: upload, cache, Demucs jobs, render,
-  downloads, chat (routes only)
-- `shells/web/index.html` — the UI (single file, no external dependencies)
-- `schema/mix_document.schema.json` — the Mix Document: the one contract the
-  UI, the assistant, and the audio core all speak
-- `tests/` — DSP, server, and chat suites (separation is mocked, so they run
-  without the Demucs model)
-- `docs/` — `ROADMAP.md` (strategy) and `LOOPS.md` (how it gets built)
-- `cache/` — created at runtime; separated stems live here (safe to delete)
-
-## Development
-
-The tests are plain Python scripts — no runner needed:
+With [Ollama](https://ollama.com) running and a model pulled, you can type "wrap the vocals around my head and slow it down a little" and the assistant moves the controls.
 
 ```bash
-python tests/test_dsp.py
-python tests/test_server.py
-python tests/test_chat.py
+ollama pull gemma4:12b                       # 7.6 GB, once
+STEREO_SPLITTER_MODEL=<other model> ./start.sh   # to use another one
 ```
 
-CI (GitHub Actions) runs the same three suites on every push and pull
-request, installing from `requirements-ci.txt` (no Demucs/torch — separation
-is mocked in tests).
+## Your music stays with you
 
-The build process is a sequence of small, verified loops — see
-`docs/LOOPS.md` for the methodology, the loop log, and the backlog, and
-`docs/ROADMAP.md` for the strategy behind it.
+The server only answers on your own computer, and the page loads nothing from outside. The internet is used for the setup and the model download. After that, Demucs may still contact Hugging Face to check for a newer model; your music is never sent.
+
+Separated songs are kept in `cache/`, so the same song opens at once next time. You can delete that folder.
+
+An edit is still a version of the original recording. You need the rights to publish it.
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `start.sh` | Setup and start |
+| `core/` | The sound: panning, effects, tempo and mono checks, and the rules for settings |
+| `server/` | Web server: `app.py` routes, `jobs.py` separation and cache, `render.py` stems to song |
+| `intent/engine.py` | The assistant: prompt, call to Ollama, check of the answer |
+| `shells/web/` | The page: `index.html`, `styles.css`, `js/`. No build step |
+| `schema/` | The Mix Document, the settings format every part uses |
+| `tests/`, `tools/` | Tests; the demo song, the pictures and the real separation check |
+| `design-system/project/` | Colors, type and components of the page |
+
+To change a sound, start in `core/dsp.py` or `core/effects.py`. To change a control, start in `shells/web/js/mixer.js`. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) shows how they connect.
+
+## Test
+
+```bash
+python3 -m venv .venv-dev && source .venv-dev/bin/activate
+pip install -r requirements-dev.txt
+playwright install chromium
+python -m pytest -n 4
+```
+
+The tests need neither Demucs nor Ollama. `./venv/bin/python tools/check_separation.py` tests the real separation.
+
+## State
+
+A working prototype, no numbered release yet. Tried on macOS with Apple silicon; Linux is covered by the automatic tests but not by a real separation. Windows has no start script. [docs/ROADMAP.md](docs/ROADMAP.md) has the plans and [docs/GOOD_FIRST_ISSUES.md](docs/GOOD_FIRST_ISSUES.md) has small tasks to begin with. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-No license yet — all rights reserved until one is chosen (see
-docs/ROADMAP.md §5).
+The code is [MIT](LICENSE). **The separation model is a separate matter:** its authors say the license of the weights is not clear, because part of the training music was only usable for research. Read [docs/LICENSES.md](docs/LICENSES.md) before any commercial use.

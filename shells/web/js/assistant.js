@@ -19,13 +19,13 @@ function updateControls() {
 function showHealth() {
   const model = (health && health.model) || "<model>";
   let color = "var(--muted)";
-  let text = "Ollama not detected — install from ollama.com, then: ollama pull " + model;
+  let text = "Ollama not detected. Install it from ollama.com, then run: ollama pull " + model;
   if (ready()) {
     color = "var(--success)";
     text = model;
   } else if (health && health.available) {
     color = "var(--warning)";
-    text = "Model not installed — run: ollama pull " + model;
+    text = "Model not installed. Run: ollama pull " + model;
   }
   $("chatDot").style.background = color;
   $("chatStatus").textContent = text;

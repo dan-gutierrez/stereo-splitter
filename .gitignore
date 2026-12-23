@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 .DS_Store
 workspace/
+.venv-dev/
+.pytest_cache/
+demo-song.wav

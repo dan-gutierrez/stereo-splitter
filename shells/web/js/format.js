@@ -4,7 +4,7 @@ export const isNumber = (v) => typeof v === "number" && isFinite(v);
 export const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function time(seconds) {
-  const s = Math.max(0, Math.round(seconds));
+  const s = Math.max(0, Math.floor(seconds));   // whole seconds, like the audio player
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 }
 

@@ -1,6 +1,10 @@
 # Stereo Splitter — Loop Log & Backlog
 
-*This document is the operational counterpart to [ROADMAP.md](ROADMAP.md). The
+> Archived 2026-12-23: the log of how the prototype was built. Its backlog is now [ROADMAP.md](../ROADMAP.md),
+> its checks are in [CONTRIBUTING.md](../../CONTRIBUTING.md). "ROADMAP" below means an older version of that file,
+> so section numbers no longer match.
+
+*This document is the operational counterpart to ROADMAP.md. The
 roadmap says where we're going and why; this file says how the work actually
 happens: as a sequence of small, verified, agent-executed loops. The quarterly
 plan in ROADMAP §3 is restructured here into that loop backlog.*
@@ -84,7 +88,7 @@ L7, L9, and L12.
 
 ### L9 — Preset/reference library *(ROADMAP Y2 H1; §2 L2)*
 
-Named sounds — "Malibu Sleep," "stadium," "AM radio" — stored as retrievable
+Named sounds — "stadium," "AM radio" — stored as retrievable
 recipe fragments that the model composes instead of inventing, and exposed to
 the UI as one-click presets. Fragments are partial Mix Documents, validated
 against the same schema as everything else.

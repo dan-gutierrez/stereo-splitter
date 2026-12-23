@@ -1,0 +1,24 @@
+<!-- @dsCard group="Controls" height=184 subtitle="Label, value and range" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slider</title>
+<style>body{min-height:0;padding:20px}.m-row+.m-row{padding-top:6px}</style>
+</head>
+<body>
+<div class="m-row"><div><div class="p-label"><span>Width delay</span><span class="val">18 ms</span></div><input type="range" min="5" max="35" step="1" value="18" data-unit=" ms" aria-label="Width delay"></div></div>
+<div class="m-row"><div class="p-label"><span>Slowed</span><span class="val">100% · Normal</span></div><input type="range" min="0.65" max="1.2" step="0.01" value="1" aria-label="Playback speed"><div class="tick-lane"><span class="tick" style="left:63.6%"><i></i>Normal</span></div></div>
+<script>
+  document.querySelectorAll('input[type="range"]').forEach((el) => {
+    const paint = () => {
+      el.style.setProperty("--p", (el.value - el.min) / (el.max - el.min) * 100 + "%");
+      const val = el.parentElement.querySelector(".val");
+      if (val && el.dataset.unit) val.textContent = el.value + el.dataset.unit;
+    };
+    el.addEventListener("input", paint);
+    paint();
+  });
+</script>
+</body>
+</html>

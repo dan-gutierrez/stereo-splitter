@@ -1,0 +1,25 @@
+<!-- @dsCard group="Actions" height=290 subtitle="Downloads for each stem" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Menu</title>
+<style>body{min-height:0;padding:20px}.menu{position:static;display:inline-block;animation:none}</style>
+</head>
+<body>
+<div class="menu">
+  <div class="fmt-row"><span>Format</span><div class="seg sm" style="--n:2;--i:0" role="group" aria-label="Format"><span class="seg-ind"></span><button type="button" aria-pressed="true">WAV</button><button type="button" aria-pressed="false">MP3</button></div></div>
+  <button type="button" class="item">A cappella <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 4.5 5-4.5"/><path d="M4.5 20h15"/></svg></button>
+  <button type="button" class="item">Instrumental <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 4.5 5-4.5"/><path d="M4.5 20h15"/></svg></button>
+  <button type="button" class="item">Drums <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 4.5 5-4.5"/><path d="M4.5 20h15"/></svg></button>
+  <button type="button" class="item">Bass <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 4.5 5-4.5"/><path d="M4.5 20h15"/></svg></button>
+  <button type="button" class="item">Other <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 4.5 5-4.5"/><path d="M4.5 20h15"/></svg></button>
+</div>
+<script>
+  document.querySelectorAll(".seg").forEach((seg) => seg.querySelectorAll("button").forEach((b, i, all) => b.addEventListener("click", () => {
+    seg.style.setProperty("--i", i);
+    all.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  })));
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!-- @dsCard group="Controls" height=120 subtitle="Placement, and the small one for tempo sync" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SegmentedControl</title>
+<style>body{min-height:0;padding:20px}.small{margin-top:16px;display:flex}</style>
+</head>
+<body>
+<div class="seg mode" style="--n:6;--i:1" role="group" aria-label="Vocals placement"><span class="seg-ind"></span><button type="button" aria-pressed="false">Center</button><button type="button" aria-pressed="true">Wide</button><button type="button" aria-pressed="false">Left</button><button type="button" aria-pressed="false">Right</button><button type="button" aria-pressed="false">Auto-pan</button><button type="button" aria-pressed="false">8D</button></div>
+<div class="small"><div class="seg sm" style="--n:4;--i:2" role="group" aria-label="Beats per orbit"><span class="seg-ind"></span><button type="button" aria-pressed="false">Free</button><button type="button" aria-pressed="false">16</button><button type="button" aria-pressed="true">8</button><button type="button" aria-pressed="false">4</button></div></div>
+<script>
+  document.querySelectorAll(".seg").forEach((seg) => seg.querySelectorAll("button").forEach((b, i, all) => b.addEventListener("click", () => {
+    seg.style.setProperty("--i", i);
+    all.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  })));
+</script>
+</body>
+</html>

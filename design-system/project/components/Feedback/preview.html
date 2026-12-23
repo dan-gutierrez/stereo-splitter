@@ -1,0 +1,18 @@
+<!-- @dsCard group="Feedback" height=264 subtitle="Error banner, note and mono check" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feedback</title>
+<style>body{min-height:0;padding:20px}.banner{margin-top:0}.toast{position:static;transform:none!important;display:inline-block;margin-top:16px}</style>
+</head>
+<body>
+<div class="banner" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3.5 2.8 19.5h18.4Z"/><path d="M12 10v4.2"/><path d="M12 16.9v.1"/>
+    </svg><span>"notes.txt" is not a supported format. Use MP3, WAV, FLAC, M4A, AAC, OGG or AIFF.</span></div>
+<div class="toast show">Loaded from cache</div>
+<div class="mono-row ok"><span class="mono-dot"></span><span class="mono-label">Mono-safe</span><span class="mono-cap">−0.4 dB when summed to mono · correlation +0.84</span></div>
+<div class="mono-row warn"><span class="mono-dot"></span><span class="mono-label">Some mono loss</span><span class="mono-cap">−4.1 dB when summed to mono · correlation −0.22</span></div>
+<div class="mono-row bad"><span class="mono-dot"></span><span class="mono-label">Collapses in mono</span><span class="mono-cap">−9.3 dB when summed to mono · correlation −0.77</span></div>
+</body>
+</html>

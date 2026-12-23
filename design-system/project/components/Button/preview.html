@@ -1,0 +1,21 @@
+<!-- @dsCard group="Actions" height=142 subtitle="Primary, tinted, ghost, small, busy" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Button</title>
+<style>body{min-height:0;padding:20px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row+.row{margin-top:14px}</style>
+</head>
+<body>
+<div class="row">
+  <button type="button" class="btn primary">Render full song</button>
+  <button type="button" class="btn tinted">Preview 20s</button>
+  <button type="button" class="btn ghost">New song</button>
+</div>
+<div class="row">
+  <button type="button" class="btn primary" disabled><svg class="spin" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg> Rendering…</button>
+  <a class="btn small tinted" href="#"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 4.5 5-4.5"/><path d="M4.5 20h15"/></svg> WAV</a>
+  <button type="button" class="btn small ghost">Stems <svg class="chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+</div>
+</body>
+</html>

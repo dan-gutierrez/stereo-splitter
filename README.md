@@ -11,7 +11,7 @@ Put any song anywhere in the room. Stereo Splitter takes a song apart into vocal
 You need Python 3.10 to 3.14 on a Mac or Linux. [ffmpeg](https://ffmpeg.org) is optional; it adds MP3 downloads and more input formats.
 
 ```bash
-git clone https://github.com/danguez4065-oss/stereo-splitter.git
+git clone https://github.com/dan-gutierrez/stereo-splitter.git
 cd stereo-splitter
 ./start.sh
 ```

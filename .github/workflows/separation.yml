@@ -1,0 +1,19 @@
+# The full setup with the real Demucs, on a clean Mac. Start it by hand before a release.
+name: Real separation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  separate:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: ./start.sh --setup-only
+      - run: ./venv/bin/python tools/check_separation.py

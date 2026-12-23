@@ -3,6 +3,7 @@
     playwright install chromium     once, before the first run
 """
 
+import os
 import threading
 import time
 
@@ -25,6 +26,8 @@ def browser():
         try:
             chromium = p.chromium.launch()
         except Error as exc:
+            if os.environ.get("CI"):
+                raise
             pytest.skip(f"no browser: {exc.message.splitlines()[0]}")
         yield chromium
         chromium.close()

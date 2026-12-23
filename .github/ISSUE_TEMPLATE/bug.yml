@@ -1,0 +1,29 @@
+name: Something does not work
+description: Tell us what happened
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Please do not attach songs you do not own. `python tools/demo_song.py` makes a test song.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it again
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Computer, system, Python version and browser
+      placeholder: MacBook with M2, macOS 15, Python 3.12, Safari
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error text from the page or the terminal window
+      render: text

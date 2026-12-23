@@ -29,7 +29,7 @@ if ! cmp -s requirements.txt "$stamp"; then
   echo "Setting up with $("$python" --version). This downloads PyTorch and takes a few minutes, once."
   "$python" -m venv --clear venv
   ./venv/bin/python -m pip install --quiet --disable-pip-version-check -r requirements.txt || {
-    echo "The download did not finish. Check your connection and run this again."
+    echo "The setup did not finish; the reason is above. Fix it and run this again."
     exit 1
   }
   cp requirements.txt "$stamp"

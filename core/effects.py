@@ -8,7 +8,7 @@ from scipy import signal
 _IR_CACHE: dict = {}
 
 
-def _to2(x: np.ndarray) -> np.ndarray:
+def to_stereo(x: np.ndarray) -> np.ndarray:
     return np.stack([x, x], axis=1) if x.ndim == 1 else x
 
 
@@ -40,7 +40,7 @@ def make_reverb_ir(sr: int, t60: float = 2.2, predelay_ms: float = 18.0) -> np.n
 def apply_reverb(x: np.ndarray, sr: int, amount: float) -> np.ndarray:
     """Parallel convolution reverb. Keeps the tail (output is longer)."""
     amount = float(np.clip(amount, 0.0, 1.0))
-    x2 = _to2(np.asarray(x, dtype=np.float32))
+    x2 = to_stereo(np.asarray(x, dtype=np.float32))
     if amount <= 0.0:
         return x2
     ir = make_reverb_ir(sr)
@@ -56,9 +56,9 @@ def change_speed(x: np.ndarray, speed: float) -> np.ndarray:
     speed 0.85 -> 15% slower and lower-pitched, like slowed+reverb edits."""
     speed = float(np.clip(speed, 0.5, 1.5))
     if abs(speed - 1.0) < 1e-3:
-        return _to2(np.asarray(x, dtype=np.float32))
+        return to_stereo(np.asarray(x, dtype=np.float32))
     fr = Fraction(1.0 / speed).limit_denominator(100)
-    out = signal.resample_poly(_to2(x), fr.numerator, fr.denominator, axis=0)
+    out = signal.resample_poly(to_stereo(x), fr.numerator, fr.denominator, axis=0)
     return out.astype(np.float32)
 
 

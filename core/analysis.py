@@ -41,6 +41,31 @@ def best_window(x: np.ndarray, sr: int, dur_s: float = 20.0):
     return min(start, n - w), w
 
 
+def _peak_near(ac: np.ndarray, guess: float, reach: int):
+    """Position of the peak within `reach` of `guess`, between samples."""
+    lo, hi = max(1, int(round(guess)) - reach), int(round(guess)) + reach + 1
+    if hi >= len(ac) - 1:
+        return None
+    i = lo + int(np.argmax(ac[lo:hi]))
+    a, b, c = float(ac[i - 1]), float(ac[i]), float(ac[i + 1])
+    curve = a - 2.0 * b + c
+    if curve >= 0.0:  # not a peak
+        return None
+    return i + min(0.5, max(-0.5, 0.5 * (a - c) / curve))
+
+
+def _refine_lag(ac: np.ndarray, lag: int) -> float:
+    """One envelope step is up to 5 BPM wide, too coarse for tempo sync.
+    Measure across 2, 4, 8 and 16 beats: the same error, divided."""
+    best = _peak_near(ac, lag, 1) or float(lag)
+    for beats in (2, 4, 8, 16):
+        peak = _peak_near(ac, best * beats, 2)
+        if peak is None or ac[int(round(peak))] < 0.05:
+            break
+        best = peak / beats
+    return best
+
+
 def estimate_bpm(x: np.ndarray, sr: int, lo: float = 60.0, hi: float = 185.0):
     """Spectral-flux onset envelope + autocorrelation. Good enough for
     steady pop/hip-hop/R&B beats; returns None when it can't tell."""
@@ -74,7 +99,7 @@ def estimate_bpm(x: np.ndarray, sr: int, lo: float = 60.0, hi: float = 185.0):
     lag = lag_min + int(np.argmax(ac[lag_min:lag_max]))
     if ac[lag] < 0.05:  # no periodicity worth trusting
         return None
-    bpm = 60.0 * env_sr / lag
+    bpm = 60.0 * env_sr / _refine_lag(ac, lag)
     while bpm < lo:
         bpm *= 2.0
     while bpm > hi:

@@ -1,0 +1,9 @@
+# What the tests need. No Demucs or PyTorch: the tests replace the separation.
+flask>=3.0
+numpy>=1.24
+scipy>=1.10
+soundfile>=0.12
+jsonschema>=4.17
+pytest>=8.0
+playwright>=1.49
+pytest-xdist>=3.5

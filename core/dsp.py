@@ -9,18 +9,14 @@ from __future__ import annotations
 
 import numpy as np
 
-MODES = ("center", "hard_left", "hard_right", "wide", "autopan", "eightd")
+from core import effects
+from core.effects import to_stereo
+from core.mix_document import MODES
 
 
 def to_mono(x: np.ndarray) -> np.ndarray:
     if x.ndim == 2:
         return x.mean(axis=1)
-    return x
-
-
-def to_stereo(x: np.ndarray) -> np.ndarray:
-    if x.ndim == 1:
-        return np.stack([x, x], axis=1)
     return x
 
 
@@ -59,7 +55,7 @@ def apply_mode(
         out[:, 1] = m
 
     elif mode == "wide":
-        d = max(1, int(round(sr * float(haas_ms) / 1000.0)))
+        d = min(n, max(1, int(round(sr * float(haas_ms) / 1000.0))))
         out[:, 0] = m
         out[d:, 1] = m[: n - d]
         out *= 0.85  # both channels carry full energy; keep level steady
@@ -73,8 +69,6 @@ def apply_mode(
         out[:, 1] = m * np.sin(theta)
 
     elif mode == "eightd":
-        from core import effects
-
         dep = float(np.clip(depth, 0.0, 1.0))
         t = np.arange(n, dtype=np.float32) / sr
         ph = 2.0 * np.pi * rate_hz * t

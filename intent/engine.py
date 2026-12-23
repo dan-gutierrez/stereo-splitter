@@ -12,7 +12,7 @@ import os
 import urllib.error
 import urllib.request
 
-from core.dsp import MODES
+from core.mix_document import MODES, normalize
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 MODEL = os.environ.get("STEREO_SPLITTER_MODEL", "gemma4:12b")
@@ -30,58 +30,11 @@ def health() -> dict:
         with urllib.request.urlopen(f"{OLLAMA_URL}/api/tags", timeout=3) as r:
             tags = json.load(r)
         models = [m.get("name", "") for m in tags.get("models", [])]
-        base = MODEL.split(":")[0]
-        pulled = any(m == MODEL or m.split(":")[0] == base for m in models)
+        wanted = MODEL if ":" in MODEL else f"{MODEL}:latest"
+        pulled = wanted in models
         return {"available": True, "model": MODEL, "model_pulled": pulled, "error": None}
     except Exception as exc:
         return {"available": False, "model": MODEL, "model_pulled": False, "error": str(exc)}
-
-
-# ------------------------------------------------------------------ validation
-
-def _clamp(v, lo, hi, dflt):
-    try:
-        v = float(v)
-    except (TypeError, ValueError):
-        return dflt
-    return float(min(hi, max(lo, v)))
-
-
-def validate_settings(s: dict, stems: list, current: dict | None) -> dict:
-    """Clamp every value into range; fall back to current, then defaults."""
-    cur = current or {}
-    cur_stems = cur.get("stems", {}) or {}
-    cur_glob = cur.get("global", {}) or {}
-    got_stems = (s or {}).get("stems", {}) or {}
-    got_glob = (s or {}).get("global", {}) or {}
-
-    out = {"stems": {}, "global": {}}
-    for name in stems:
-        c = got_stems.get(name, {}) or {}
-        base = cur_stems.get(name, {}) or {}
-        mode = c.get("mode", base.get("mode", "center"))
-        if mode not in MODES:
-            mode = base.get("mode") if base.get("mode") in MODES else "center"
-        sync = c.get("sync_beats", base.get("sync_beats"))
-        if sync is not None:
-            try:
-                sync = float(min(64.0, max(0.25, float(sync))))
-            except (TypeError, ValueError):
-                sync = None
-        out["stems"][name] = {
-            "mode": mode,
-            "gain_db": _clamp(c.get("gain_db", base.get("gain_db", 0)), -24, 6, 0.0),
-            "haas_ms": _clamp(c.get("haas_ms", base.get("haas_ms", 18)), 5, 35, 18.0),
-            "rate_hz": _clamp(c.get("rate_hz", base.get("rate_hz", 0.25)), 0.05, 4, 0.25),
-            "depth": _clamp(c.get("depth", base.get("depth", 1)), 0, 1, 1.0),
-            "sync_beats": sync,
-        }
-    out["global"] = {
-        "speed": _clamp(got_glob.get("speed", cur_glob.get("speed", 1)), 0.65, 1.2, 1.0),
-        "reverb": _clamp(got_glob.get("reverb", cur_glob.get("reverb", 0)), 0, 1, 0.0),
-        "loudness_match": bool(got_glob.get("loudness_match", cur_glob.get("loudness_match", True))),
-    }
-    return out
 
 
 # ------------------------------------------------------------------ schema
@@ -140,7 +93,7 @@ CONTROLS
 Per stem ({stem_list}):
 - mode: center | hard_left | hard_right | wide | autopan | eightd
   center = normal, anchored in both speakers.
-  hard_left / hard_right = that speaker only (old Beatles-style stereo).
+  hard_left / hard_right = that speaker only (early-stereo style).
   wide = Haas doubling, wraps around the listener's head. haas_ms 5-35 \
 (default 18; higher = wider, more slap).
   autopan = sweeps left-right. rate_hz 0.05-4 (speed); depth 0-1; sync_beats \
@@ -156,7 +109,7 @@ Global:
 - loudness_match: keep true unless the user asks otherwise.
 
 VOCABULARY
-"wrap around my head" / "in my head" / "malibu sleep effect" -> vocals wide, \
+"wrap around my head" / "in my head" / "headphone effect" -> vocals wide, \
 everything else center.
 "spin" / "circle" / "orbit" / "8d" -> eightd on the stem they mention \
 (vocals if unspecified), slow orbit unless asked faster.
@@ -186,16 +139,16 @@ CURRENT SETTINGS:
 
 # ------------------------------------------------------------------ chat
 
-def chat(messages: list, current_settings: dict, stems: list, bpm, name: str) -> dict:
+def chat(messages, current_settings, stems: list, bpm, name: str) -> dict:
     clean = [
         {"role": m["role"], "content": str(m["content"])[:2000]}
-        for m in (messages or [])
+        for m in (messages if isinstance(messages, list) else [])
         if isinstance(m, dict) and m.get("role") in ("user", "assistant") and m.get("content")
     ][-12:]
     if not clean:
         raise OllamaError("no messages")
 
-    current = validate_settings(current_settings, stems, current_settings)
+    current = normalize(current_settings, stems)
     system = _SYSTEM.format(
         stem_list=", ".join(stems),
         name=name,
@@ -220,18 +173,24 @@ def chat(messages: list, current_settings: dict, stems: list, bpm, name: str) ->
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode(errors="ignore")[:300]
         raise OllamaError(f"Ollama error {exc.code}: {detail}") from exc
-    except urllib.error.URLError as exc:
+    except TimeoutError as exc:
+        raise OllamaError(f"Ollama did not answer within {TIMEOUT_S} seconds") from exc
+    except OSError as exc:  # URLError is one of these
         raise OllamaError(
             f"Can't reach Ollama at {OLLAMA_URL} -- is it running?"
         ) from exc
+    except ValueError as exc:
+        raise OllamaError("Ollama sent an answer that is not JSON") from exc
 
     try:
         data = json.loads(resp["message"]["content"])
-    except (KeyError, json.JSONDecodeError) as exc:
+    except (KeyError, TypeError, ValueError) as exc:
         raise OllamaError("model returned invalid JSON") from exc
+    if not isinstance(data, dict):
+        raise OllamaError("model returned invalid JSON")
 
     changed = bool(data.get("changed"))
-    settings = validate_settings(data.get("settings"), stems, current) if changed else None
+    settings = normalize(data.get("settings"), stems, current) if changed else None
     action = data.get("action") if data.get("action") in ("preview", "full", "none") else "none"
     if not changed:
         action = "none"
